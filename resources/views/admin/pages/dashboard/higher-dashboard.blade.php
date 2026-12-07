@@ -274,16 +274,21 @@
             </div>
         </div>
 
-        {{-- Realized Profit --}}
+        {{-- Realized Profit / Loss (dispatched products only): sale value − issued material --}}
+        @php
+            $realizedProfit = (float) ($business_total_amount['profit'] ?? 0);
+            $isLoss = $realizedProfit < 0;
+            $profitColor = $isLoss ? '#dc3545' : '#1da462';
+        @endphp
         <div class="col-xl-4 col-md-4 col-12">
             <div class="info-card ic-profit">
-                <div class="ic-label"><i class="fas fa-chart-line mr-1"></i>Realized Profit</div>
-                <div class="ic-value" style="color:#1da462;">
-                    &#8377; {{ number_format($business_total_amount['profit'], 2) }}
+                <div class="ic-label"><i class="fas {{ $isLoss ? 'fa-arrow-trend-down' : 'fa-chart-line' }} mr-1"></i>{{ $isLoss ? 'Realized Loss' : 'Realized Profit' }}</div>
+                <div class="ic-value" style="color:{{ $profitColor }};">
+                    {{ $isLoss ? '-' : '' }}&#8377; {{ number_format(abs($realizedProfit), 2) }}
                 </div>
-                <div class="ic-sub">From fully dispatched products</div>
+                <div class="ic-sub">Sale value − issued material, fully dispatched products</div>
                 <div class="mt-2 pt-1" style="border-top:1px solid rgba(0,0,0,0.06);">
-                    <span class="sc-sub" style="color:#1da462; font-weight:600;">Net earnings after costs</span>
+                    <span class="sc-sub" style="color:{{ $profitColor }}; font-weight:600;">{{ $isLoss ? 'Net loss after costs' : 'Net earnings after costs' }}</span>
                 </div>
             </div>
         </div>
